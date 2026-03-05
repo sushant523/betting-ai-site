@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>SharpEdge AI</title>
+</head>
+
+<body>
+
+<h1>SharpEdge AI Betting Assistant</h1>
+
+<input id="msg" placeholder="Ask about a game..." />
+<button onclick="send()">Send</button>
+
+<p id="response"></p>
+
+<script>
+
+async function send(){
+
+let message = document.getElementById("msg").value;
+
+let res = await fetch("/api/chat",{
+method:"POST",
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({message})
+})
+
+let data = await res.json();
+
+document.getElementById("response").innerText = data.reply;
+
+}
+
+</script>
+
+</body>
+</html>
