@@ -20,17 +20,20 @@
 
 async function send(){
 
-let message = document.getElementById("msg").value;
+  let message = document.getElementById("msg").value;
 
-let res = await fetch("/api/chat",{
-method:"POST",
-headers:{'Content-Type':'application/json'},
-body:JSON.stringify({message})
-})
+  let res = await fetch("/api/chat",{
+    method:"POST",
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({message})
+  });
 
-let data = await res.json();
+  let data = await res.json();
 
-document.getElementById("response").innerText = data.reply;
+  document.getElementById("response").innerText = data.reply;
+
+}
+
 
 async function loadGames() {
 
@@ -55,9 +58,8 @@ async function loadGames() {
 
 }
 
+// run when page loads
 loadGames();
-
-}
 
 </script>
 
