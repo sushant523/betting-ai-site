@@ -2,22 +2,102 @@
 <html>
 <head>
 <title>KC-AI Betting Assistant</title>
+
+<style>
+
+body{
+  font-family: Arial, sans-serif;
+  background:#f4f6f9;
+  margin:0;
+  padding:30px;
+}
+
+h1{
+  text-align:center;
+  margin-bottom:40px;
+}
+
+.section{
+  margin-bottom:40px;
+}
+
+.card{
+  background:white;
+  padding:15px;
+  margin-bottom:15px;
+  border-radius:10px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.08);
+}
+
+button{
+  margin-top:8px;
+  padding:8px 12px;
+  border:none;
+  background:#2563eb;
+  color:white;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#1d4ed8;
+}
+
+.inputbox{
+  display:flex;
+  gap:10px;
+  margin-top:20px;
+}
+
+input{
+  flex:1;
+  padding:10px;
+  border-radius:6px;
+  border:1px solid #ccc;
+}
+
+.response{
+  margin-top:20px;
+  padding:15px;
+  background:white;
+  border-radius:8px;
+  box-shadow:0 2px 6px rgba(0,0,0,0.05);
+}
+
+</style>
+
 </head>
 
 <body>
 
 <h1>KC-AI Betting Assistant</h1>
 
+<div class="section">
+
 <h2>Today's Games</h2>
 <div id="games"></div>
+
+</div>
+
+
+<div class="section">
 
 <h2>Best Value Bets Today</h2>
 <div id="evbets"></div>
 
-<input id="msg" placeholder="Ask about a game..." />
-<button onclick="send()">Send</button>
+</div>
 
-<p id="response"></p>
+
+<div class="section">
+
+<div class="inputbox">
+<input id="msg" placeholder="Ask about a game..." />
+<button onclick="send()">Ask AI</button>
+</div>
+
+<div id="response" class="response"></div>
+
+</div>
 
 <script>
 
@@ -25,7 +105,7 @@ async function send(customMessage){
 
   let message;
 
-  if (customMessage) {
+  if(customMessage){
     message = customMessage;
   } else {
     message = document.getElementById("msg").value;
@@ -43,23 +123,23 @@ async function send(customMessage){
 
 }
 
-async function loadGames() {
+
+async function loadGames(){
 
   const res = await fetch("/api/games");
-
   const games = await res.json();
 
   const container = document.getElementById("games");
 
-  container.innerHTML = "";
+  container.innerHTML="";
 
-  games.forEach(game => {
+  games.forEach(game=>{
 
-    const div = document.createElement("div");
+    const div=document.createElement("div");
 
-    div.style.marginBottom = "15px";
+    div.className="card";
 
-    div.innerHTML = `
+    div.innerHTML=`
       <b>${game.away} vs ${game.home}</b><br>
       Odds: ${game.odds}<br>
       <button onclick="send('Analyze ${game.away} vs ${game.home} betting odds and prediction')">
@@ -73,22 +153,23 @@ async function loadGames() {
 
 }
 
-async function loadEV() {
+
+async function loadEV(){
 
   const res = await fetch("/api/ev");
-
   const bets = await res.json();
 
   const container = document.getElementById("evbets");
 
-  container.innerHTML = "";
+  container.innerHTML="";
 
-  bets.forEach(bet => {
+  bets.forEach(bet=>{
 
-    const div = document.createElement("div");
+    const div=document.createElement("div");
 
-    div.innerHTML =
-      `<b>${bet.team}</b> | Odds: ${bet.odds} | EV: +${bet.ev}%`;
+    div.className="card";
+
+    div.innerHTML=`<b>${bet.team}</b><br>Odds: ${bet.odds}<br>EV: +${bet.ev}%`;
 
     container.appendChild(div);
 
