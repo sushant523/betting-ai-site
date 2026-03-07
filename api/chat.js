@@ -22,9 +22,12 @@ export default async function handler(req, res) {
 
     const data = await response.json();
 
-    res.status(200).json({
-      reply: data.output_text || "No AI response"
-    });
+    const reply =
+      data.output?.[0]?.content?.[0]?.text ||
+      data.output_text ||
+      "No AI response";
+
+    res.status(200).json({ reply });
 
   } catch (error) {
 
