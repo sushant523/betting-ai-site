@@ -8,7 +8,22 @@ export default async function handler(req, res) {
 
     const { message } = req.body;
 
-    const response = await fetch("https://api.openai.com/v1/responses", {
+    // Fetch live NBA odds
+    let gamesData = [];
+
+    try {
+      const oddsResponse = await fetch(
+        `https://api.the-odds-api.com/v4/sports/basketball_nba/odds/?apiKey=${process.env.ODDS_API_KEY}&regions=us&markets=h2h`
+      );
+
+      gamesData = await oddsResponse.json();
+
+    } catch (err) {
+      console.log("Odds API failed:", err);
+    }
+
+    // Send odds data + user question to AI
+    const aiResponse = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`,
@@ -16,12 +31,21 @@ export default async function handler(req, res) {
       },
       body: JSON.stringify({
         model: "gpt-4.1-mini",
-        input: `You are an expert sports betting analyst. 
-        Provide betting insights, predictions, and analysis for sports games. Use logical reasoning, team form, and matchup analysis. User question: ${message}`
+        input: `
+You are a professional sports betting analyst.
+
+Here are today's NBA games and odds data:
+
+${JSON.stringify(gamesData).slice(0,2000)}
+
+Analyze the matchups and provide betting insights.
+
+User question: ${message}
+`
       })
     });
 
-    const data = await response.json();
+    const data = await aiResponse.json();
 
     const reply =
       data.output?.[0]?.content?.[0]?.text ||
