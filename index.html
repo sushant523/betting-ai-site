@@ -8,6 +8,9 @@
 
 <h1>KC-AI Betting Assistant</h1>
 
+<h2>Today's Games</h2>
+<div id="games"></div>
+
 <input id="msg" placeholder="Ask about a game..." />
 <button onclick="send()">Send</button>
 
@@ -28,6 +31,31 @@ body:JSON.stringify({message})
 let data = await res.json();
 
 document.getElementById("response").innerText = data.reply;
+
+async function loadGames() {
+
+  const res = await fetch("/api/games");
+
+  const games = await res.json();
+
+  const container = document.getElementById("games");
+
+  container.innerHTML = "";
+
+  games.forEach(game => {
+
+    const div = document.createElement("div");
+
+    div.innerHTML =
+      `${game.sport}: ${game.away} vs ${game.home}`;
+
+    container.appendChild(div);
+
+  });
+
+}
+
+loadGames();
 
 }
 
