@@ -50,7 +50,7 @@ async function loadGames() {
     const div = document.createElement("div");
 
     div.innerHTML =
-      `${game.sport}: ${game.away} vs ${game.home}`;
+    `<b>${game.away} vs ${game.home}</b><br>Odds: ${game.odds}`;
 
     container.appendChild(div);
 

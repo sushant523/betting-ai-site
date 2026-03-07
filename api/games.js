@@ -2,32 +2,25 @@ export default async function handler(req, res) {
 
   try {
 
-    const sports = [
-      "basketball_nba",
-      "americanfootball_nfl",
-      "baseball_mlb"
-    ];
+    const response = await fetch(
+      `https://api.the-odds-api.com/v4/sports/basketball_nba/odds/?apiKey=${process.env.ODDS_API_KEY}&regions=us&markets=h2h`
+    );
 
-    let games = [];
+    const data = await response.json();
 
-    for (const sport of sports) {
+    const games = data.map(game => {
 
-      const response = await fetch(
-        `https://api.the-odds-api.com/v4/sports/${sport}/odds/?apiKey=${process.env.ODDS_API_KEY}&regions=us&markets=h2h`
-      );
+      const bookmaker = game.bookmakers?.[0];
 
-      const data = await response.json();
+      const outcomes = bookmaker?.markets?.[0]?.outcomes || [];
 
-      data.forEach(game => {
-        games.push({
-          sport: sport,
-          home: game.home_team,
-          away: game.away_team,
-          commence: game.commence_time
-        });
-      });
+      return {
+        home: game.home_team,
+        away: game.away_team,
+        odds: outcomes.map(o => `${o.name} ${o.price}`).join(" | ")
+      };
 
-    }
+    });
 
     res.status(200).json(games);
 
