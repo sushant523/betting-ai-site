@@ -16,13 +16,16 @@ export default async function handler(req, res) {
       },
       body: JSON.stringify({
         model: "gpt-4.1-mini",
-        input: `You are a sports betting assistant. Answer this question: ${message}`
+        input: `You are a sports betting assistant. Respond to: ${message}`
       })
     });
 
     const data = await response.json();
 
-    const text = data.output_text || "No response returned";
+    const text =
+      data.output?.[0]?.content?.[0]?.text ||
+      data.output_text ||
+      "AI returned no text";
 
     res.status(200).json({
       reply: text
