@@ -16,7 +16,8 @@ export default async function handler(req, res) {
       },
       body: JSON.stringify({
         model: "gpt-4.1-mini",
-        input: message
+        input: `You are an expert sports betting analyst. 
+        Provide betting insights, predictions, and analysis for sports games. Use logical reasoning, team form, and matchup analysis. User question: ${message}`
       })
     });
 
