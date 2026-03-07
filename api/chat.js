@@ -8,7 +8,7 @@ export default async function handler(req, res) {
 
     const { message } = req.body;
 
-    // Fetch live NBA odds
+    // Fetch NBA odds
     let gamesData = [];
 
     try {
@@ -22,7 +22,18 @@ export default async function handler(req, res) {
       console.log("Odds API failed:", err);
     }
 
-    // Send odds data + user question to AI
+    // Find games relevant to the user's message
+    const relevantGames = gamesData.filter(game =>
+      message.toLowerCase().includes(game.home_team.toLowerCase()) ||
+      message.toLowerCase().includes(game.away_team.toLowerCase())
+    );
+
+    // If no specific game mentioned, send first few games
+    const gamesForAI = relevantGames.length > 0
+      ? relevantGames
+      : gamesData.slice(0,5);
+
+    // Send to OpenAI
     const aiResponse = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: {
@@ -34,11 +45,11 @@ export default async function handler(req, res) {
         input: `
 You are a professional sports betting analyst.
 
-Here are today's NBA games and odds data:
+Here are today's NBA games with betting odds:
 
-${JSON.stringify(gamesData).slice(0,2000)}
+${JSON.stringify(gamesForAI)}
 
-Analyze the matchups and provide betting insights.
+Analyze the matchup and provide betting insights.
 
 User question: ${message}
 `
