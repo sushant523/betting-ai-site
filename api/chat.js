@@ -16,21 +16,22 @@ export default async function handler(req, res) {
       },
       body: JSON.stringify({
         model: "gpt-4.1-mini",
-        input: `You are a sports betting assistant. Answer the user question: ${message}`
+        input: `You are a sports betting assistant. Answer this question: ${message}`
       })
     });
 
     const data = await response.json();
 
+    const text = data.output_text || "No response returned";
+
     res.status(200).json({
-      reply: data.output[0].content[0].text
+      reply: text
     });
 
   } catch (error) {
 
     res.status(500).json({
-      error: "Server error",
-      details: error.message
+      error: error.message
     });
 
   }
